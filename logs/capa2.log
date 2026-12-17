@@ -1,0 +1,3 @@
+[capa] monitoramento-humano | layout=split | cat=Visão computacional | "Monitoramento humano"
+[capa] arte: raw-in (/home/nmaldaner/projetos/monitoramento-humano/guia/assets/hero.jpg)
+[capa] gravada -> /home/nmaldaner/projetos/monitoramento-humano/capa/capa.png

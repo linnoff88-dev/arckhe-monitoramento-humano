@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoreo humano — cuántas personas pasan y por dónde, con una cámara fija</title>
+<meta name="description" content="Cuántas personas entran a tu espacio, dónde se detienen y por dónde caminan. Una cámara fija y este kit gratis te lo muestran sin identificar a nadie.">
+<meta property="og:title" content="Monitoreo humano: cuántas personas pasan y por dónde">
+<meta property="og:description" content="Entradas y salidas, ocupación por área, tiempo de permanencia y mapa de calor, sin modelos de IA ni rostros. Gratis en inema.club.">
+<meta property="og:image" content="https://inematds.github.io/monitoramento-humano/guia/assets/banner-es.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/monitoramento-humano/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/monitoramento-humano/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/monitoramento-humano/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* cenas do monitoramento humano (reaproveitadas do monitor-de-obra) */
+.cz,.pt,.pa,.fd{position:relative;height:150px;background:#3a3f45;border-radius:10px;overflow:hidden}
+.cz-area{position:absolute;left:60%;top:22%;width:34%;height:56%;border:2px solid #ef4444;color:#fca5a5;font:600 .7rem Sora,sans-serif;padding:4px}
+.cz-p,.pt-p{position:absolute;top:55%;width:14px;height:26px;border-radius:3px;background:#FACC15;opacity:0;transition:opacity .3s}
+.cz-p.cur{opacity:1}.cz-p.on:not(.cur){opacity:.18}
+.cz-cont span,.pt-n b{opacity:.25;transition:opacity .3s}.cz-cont span.on{opacity:1}
+.cz-cont{font:600 .8rem Sora,sans-serif;color:var(--mut);margin-top:8px}
+.cz-al{margin-top:8px;font:800 .85rem Sora,sans-serif;color:#FACC15;opacity:0;transition:opacity .3s}.cz-al.on,.cz-cont.on{opacity:1}
+.pt-linha{position:absolute;left:50%;top:0;bottom:0;border-left:3px dashed #FACC15}
+.pt-l,.pt-r{position:absolute;top:6px;font:600 .7rem Sora,sans-serif;color:#cbd5e1}.pt-l{left:10px}.pt-r{right:10px}
+.pt-p{transition:left .6s,opacity .3s;left:20%}.pt-p.a{top:15%}.pt-p.b{top:40%}.pt-p.c{top:65%}.pt-p.d{top:40%;left:75%;background:#38bdf8}
+.pt-p.on{opacity:1}.pt-p.a.on,.pt-p.b.on,.pt-p.c.on{left:75%}.pt-p.d.on{left:20%}
+.pt-n{display:flex;gap:18px;font:600 .85rem Sora,sans-serif;margin-top:8px}.pt-n b{display:none;color:#FACC15}.pt-n b.cur,.pt-n b.on:last-child{display:inline;opacity:1}
+.pa-zona{position:absolute;left:15%;right:15%;top:30%;bottom:30%;border:2px dashed #f59e0b;color:#fcd34d;font:600 .7rem Sora,sans-serif;padding:4px}
+.pa-cx{position:absolute;left:44%;top:42%;width:40px;height:26px;background:#c2410c;opacity:0;transition:opacity .3s}.pa-cx.on{opacity:1}
+.pa-barra{display:flex;gap:4px;margin-top:8px}.pa-barra i{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .3s}.pa-barra i.on{background:#FACC15}
+.fd{display:flex;align-items:center;justify-content:center}.fd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:70%;height:80%}
+.fd-g i{background:#4b5563;border-radius:4px;transition:background .3s}.fd-g i.on{background:#FACC15}
+@media (prefers-reduced-motion:reduce){.cz-p,.pt-p,.pa-cx,.fd-g i,.cz-al{transition:none}}
+.cl-g{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:80%;height:80%}
+.cl-g i{background:#4b5563;border-radius:3px;transition:background .3s}.cl-g i.on{background:#f97316}.cl-g i.q{background:#4b5563}.cl-g i.q.on{background:#FACC15}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">👣 Monitoreo humano</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones"><a href="#jeitos">4 medidas</a><a href="#importantes">Preguntas</a><a href="#comecar">En la práctica</a><a href="#video">Videos</a><a href="#prova">Resultados</a></nav>
+  <span class="lang" aria-label="Idioma"><a href="../">PT</a><a href="../en/">EN</a><a class="on" aria-current="true" href="./">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Monitoreo humano</span> <span class="esp">una cámara fija para saber cuántos pasan y por dónde</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Organizas los turnos a ojo.</span> <span class="l">La cámara cuenta a quienes pasan.</span> <span class="l">Sin identificar a nadie.</span></span>
+</h1>
+<p class="lead">¿Cuántas personas entran a tu tienda por hora? ¿Dónde se detienen y por cuánto tiempo? Monitoreo humano responde con una cámara fija que cuenta cuántas personas entran y salen, cuántas hay en cada zona y dibuja un mapa de sus recorridos. Mide el movimiento sin identificar a nadie.</p>
+</div>
+<figure class="f2"><img alt="Imagen de Monitoreo humano con entradas y salidas, zonas, tiempo, mapa de calor e informe, sin mostrar rostros" height="788" src="../assets/banner-es.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar la solicitud y empezar</a>
+<a class="btn ghost" href="#video">Ver los videos</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Gratis y abierto. Sin modelo de IA ni cuota mensual.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Necesitas una cámara fija y una computadora.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Solo guarda números, sin rostros, nombres ni fotos.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Entrada de una tienda vista desde arriba con una cámara fija" height="507" src="../assets/hero.jpg" width="760"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">En una frase</p>
+<p class="frase"><strong>Quieres saber cuántas personas pasan por tu espacio y por dónde, sin llevar la cuenta en papel ni grabar a nadie para identificarlo.</strong> Este kit gratuito usa una cámara fija para obtener cuatro medidas.</p>
+<ul class="tres-j">
+<li>Entradas y salidas. Cuántas personas cruzaron la puerta en cada dirección.</li>
+<li>Zonas. Cuántas personas hay en un área y cuál fue la cantidad máxima.</li>
+<li>Tiempo. Cuánto tiempo estuvo cada persona en el área.</li>
+<li>Mapa de calor. Por dónde pasa más gente.</li>
+</ul>
+<p class="mut">Sirve para tiendas, eventos, escuelas, filas, museos y oficinas. Todo funciona en tu computadora y genera un informe con tablas para hojas de cálculo. El kit asigna un número anónimo a cada persona. Ese número desaparece cuando la persona sale de la imagen.</p>
+<h2 style="margin-top:44px">Cómo cuenta la cámara sin inteligencia artificial</h2>
+<p class="sub">La cámara se queda fija. El programa aprende cómo se ve el lugar vacío (el «fondo») y marca lo que se mueve sobre ese fondo. Le asigna un número anónimo a cada mancha en movimiento y la sigue de un cuadro al siguiente, dejando un rastro. Para hacer las mediciones, solo registra dónde está cada número y durante cuánto tiempo, ya sea a un lado de la puerta o dentro de un área.</p>
+<p class="analogia"><b>Como en la vida diaria.</b> El torniquete del autobús registra que pasaron 40 personas sin identificarlas.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quién</p>
+<h2>Es para ti si…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Dueña de una tienda detrás del mostrador" class="quem-img" height="507" loading="lazy" src="../assets/quem-loja.jpg" width="760"/>
+<h3>Tienes una tienda y organizas los turnos a ojo</h3>
+<p>Quieres saber a qué hora entra más gente y si el escaparate hace que alguien se detenga. Así puedes organizar los turnos y cambiar lo que pasa desapercibido.</p>
+<p class="usa">Usa el conteo de entradas y salidas, la zona del escaparate y el tiempo de permanencia.</p></article>
+<article class="pub"><img alt="Organizador de eventos en un pabellón" class="quem-img" height="507" loading="lazy" src="../assets/quem-evento.jpg" width="760"/>
+<h3>Organizas un evento o estás a cargo de un espacio</h3>
+<p>En una feria, escuela, museo u oficina, quieres saber cuánta gente hay, dónde se junta y por dónde camina para reorganizar el espacio.</p>
+<p class="usa">Usa el conteo por zonas, la ocupación máxima y el mapa de calor.</p></article>
+<article class="pub"><img alt="Desarrolladora que trabaja desde casa con código en la pantalla" class="quem-img" height="507" loading="lazy" src="../assets/quem-dev.jpg" width="760"/>
+<h3>Creas proyectos con IA y quieres ver cómo funciona</h3>
+<p>Quieres entender cómo funcionan el conteo, el seguimiento y el mapa de calor, y ver las pruebas antes de agregar un modelo de detección.</p>
+<p class="usa">Usa todo el kit y la guía para el siguiente paso.</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Las medidas de Monitoreo humano en seis tarjetas" height="788" loading="lazy" src="../assets/banner-grade-es.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Cómo funciona</p>
+<h2>Del video al informe en 4 pasos</h2>
+<p class="sub">Haces los pasos 1 y 2 una sola vez. Después, solo tienes que ejecutar el programa.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Fija la cámara y coloca un aviso</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Coloca la cámara en alto, apuntando hacia abajo, sobre la puerta o el área que te interesa. Pon un letrero que avise que en el lugar se cuenta cuántas personas pasan.</p></div>
+<p class="porque"><span>Por qué</span> Desde arriba es más fácil distinguir a las personas. Quienes pasan tienen derecho a saberlo.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>Marca la puerta y las áreas en la imagen</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Indica dónde está la línea de la puerta y qué áreas quieres medir, como el escaparate, la caja, la fila o un puesto. La IA te ayuda a registrar esos puntos.</p></div>
+<p class="porque"><span>Por qué</span> Solo tú sabes qué importa en tu espacio.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>El programa sigue lo que se mueve</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Separa del fondo lo que se mueve y asigna un número anónimo a cada mancha. Registra qué números cruzan la línea, cuáles están en cada área, cuánto tiempo llevan ahí y por dónde pasaron.</p></div>
+<p class="porque"><span>Por qué</span> Si alguien entra y vuelve a salir por la puerta, se cuenta una vez en cada dirección. Pasar apenas por el borde de un área no cuenta como visita.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Lee el informe</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Genera una página con los totales, una tabla por área, el mapa de calor sobre una imagen del lugar vacío y hojas de cálculo que puedes abrir en Excel.</p></div>
+<div class="quem"><span class="tag">Tú</span><p>Comprueba el resultado contando a mano durante unos minutos y decide si cambias los horarios, el escaparate o el recorrido.</p></div>
+<p class="porque"><span>Por qué</span> Los números te ayudan a tomar la decisión.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">Las 4 medidas</p>
+<h2>Qué mide el kit hoy</h2>
+<p class="sub">Las animaciones muestran cada medida en una escena simulada, preparada para que el resultado se conozca de antemano. No se grabó a personas reales.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Puerta</span><button data-btn="" type="button">Pausar</button></div>
+<div class="pt"><div class="pt-linha"></div><span class="pt-l">afuera</span><span class="pt-r">adentro</span><i class="pt-p a" data-at="1"></i><i class="pt-p b" data-at="2"></i><i class="pt-p c" data-at="3"></i><i class="pt-p d" data-at="4"></i></div>
+<p class="pt-n"><span>Entraron <b data-at="1">1</b><b data-at="2">2</b><b data-at="3">3</b></span><span>Salieron <b data-at="4">1</b></span></p>
+<p class="cz-al" data-at="5">ahora hay 2 adentro</p>
+</div>
+<div class="jl-txt">
+<p class="num">Medida 1</p>
+<h3>Entradas y salidas</h3>
+<p class="bom">Cuenta cuántos cruzan la puerta y en qué dirección.</p>
+<p>Trazas una línea en la puerta. Cada número que cruza hacia adentro cuenta como una entrada y cada número que cruza hacia afuera cuenta como una salida. La diferencia indica cuántos siguen adentro.</p>
+<p class="analogia"><b>Como en la vida diaria.</b> Una línea dibujada en la imagen hace el trabajo de un torniquete.</p>
+<ul class="chips"><li>línea virtual</li><li>dirección del cruce</li><li>sin contar dos veces</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="6"><div class="ctl"><span>Escaparate</span><button data-btn="" type="button">Pausar</button></div>
+<div class="cz"><div class="cz-area">escaparate</div><i class="cz-p" data-at="1" style="left:20%"></i><i class="cz-p" data-at="2" style="left:64%"></i><i class="cz-p" data-at="3" style="left:72%"></i><i class="cz-p" data-at="4" style="left:82%"></i></div>
+<p class="cz-cont"><span data-at="2">adentro: 1</span> <span data-at="3">… 2</span> <span data-at="4">… 3</span></p>
+<p class="cz-al" data-at="5">ahora hay 3 en la zona del escaparate (ilustración)</p>
+</div>
+<div class="jl-txt">
+<p class="num">Medida 2</p>
+<h3>Cuántos hay en el área</h3>
+<p class="bom">Muestra cuántos hay en un área en ese momento, el máximo y el promedio.</p>
+<p>Dibujas el área que quieres medir, como el escaparate, la caja, la fila o un puesto. El kit cuenta cuántos hay adentro en cada momento y registra la mayor ocupación.</p>
+<p class="analogia"><b>Como en la vida diaria.</b> Imagina un letrero de capacidad máxima que también muestra cuántas personas hay adentro.</p>
+<ul class="chips"><li>tú defines el área</li><li>máximo y promedio</li><li>varias áreas</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Tiempo en el área</span><button data-btn="" type="button">Pausar</button></div>
+<div class="pa"><div class="pa-zona">fila de la caja</div><i class="pa-cx" data-at="1" style="background:#FACC15;width:16px;height:28px"></i></div>
+<div class="pa-barra"><i data-at="2"></i><i data-at="3"></i><i data-at="4"></i></div>
+<p class="cz-al" data-at="5">#3 estuvo 3,6 s</p>
+</div>
+<div class="jl-txt">
+<p class="num">Medida 3</p>
+<h3>Cuánto tiempo se quedan</h3>
+<p class="bom">Mide cuánto tiempo estuvo cada número en el área.</p>
+<p>En la fila, indica cuánto espera la gente. Frente al escaparate, ayuda a saber si despierta interés. Tú eliges el tiempo mínimo para que una visita cuente.</p>
+<p class="analogia"><b>Como en la vida diaria.</b> Es como un sistema de turnos del banco que muestra cuánto tiempo llevas esperando.</p>
+<ul class="chips"><li>promedio y máximo</li><li>tiempo mínimo</li><li>por área</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Mapa de calor</span><button data-btn="" type="button">Pausar</button></div>
+<div class="fd"><div class="cl-g"><i></i><i data-at="1"></i><i data-at="1"></i><i data-at="2"></i><i></i><i></i><i></i><i data-at="1"></i><i class="q" data-at="2"></i><i data-at="2"></i><i></i><i></i><i></i><i data-at="1"></i><i data-at="2"></i><i class="q" data-at="3"></i><i data-at="3"></i><i></i></div></div>
+<p class="cz-al" data-at="3">aparece el recorrido más usado</p>
+<p class="cz-cont" data-at="4">solo números, sin fotos de personas</p>
+</div>
+<div class="jl-txt">
+<p class="num">Medida 4</p>
+<h3>Mapa de calor</h3>
+<p class="bom">Destaca con colores por dónde pasa más gente.</p>
+<p>Cada paso suma un punto en una cuadrícula sobre la imagen. Al final, el mapa se dibuja sobre una imagen del lugar vacío. Así puedes ver tanto el pasillo que casi nadie usa como el rincón que todos visitan.</p>
+<p class="analogia"><b>Como en la vida diaria.</b> El pasto desgastado muestra el atajo que toma todo el mundo.</p>
+<ul class="chips"><li>sobre el fondo vacío</li><li>cuadrícula ajustable</li><li>datos en hoja de cálculo</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Entradas y salidas</th><th>Cuántos hay en el área</th><th>Cuánto tiempo</th><th>Mapa de calor</th></tr></thead>
+<tbody>
+<tr><th>Qué marcas</th><td>la línea de la puerta</td><td>el área</td><td>el área y el tiempo mínimo</td><td>nada</td></tr>
+<tr><th>Qué obtienes</th><td>entradas, salidas y cuántos quedan</td><td>ocupación actual, máxima y promedio</td><td>promedio y máximo</td><td>imagen y hoja de cálculo</td></tr>
+<tr><th>En la escena de prueba</th><td>6 entradas y 3 salidas de las 6 y 3 esperadas</td><td>máximo de 1, tal como se esperaba (1)</td><td>3,6 s de los 3,6 s esperados</td><td>recorridos visibles</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Preguntas importantes</p>
+<h2>Tres preguntas antes de encender la cámara</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>¿Sabe si lo que se mueve es una persona?</h3>
+<p class="sub">No. Solo ve manchas que se mueven. Un carrito o un perro también reciben un número, y dos personas muy juntas pueden contar como una sola.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Lo que el kit sabe</h3>
+<ul class="lista sim">
+<li><div><strong>Si algo se mueve y dónde está</strong><span>Cada mancha recibe un número y deja un rastro.</span></div></li>
+<li><div><strong>Las cuatro medidas</strong><span>Entradas y salidas, ocupación por área, tiempo y mapa de calor.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Qué requiere un modelo (siguiente paso)</h3>
+<ul class="lista">
+<li><div><strong>Contar solo personas</strong><span>Un modelo pequeño para detectar personas resolvería esto. El kit está preparado para incorporarlo y trae las instrucciones para hacerlo.</span></div></li>
+<li><div><strong>Distinguir a personas muy juntas</strong><span>En una multitud, el conteo por movimiento da una cifra menor que la real.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en la vida diaria.</b> Un sensor de movimiento prende la luz cuando pasa una persona o un gato.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>¿Puedo grabar a quienes entran?</h3>
+<p class="sub">La imagen de una persona es un dato personal según la LGPD (la ley de protección de datos). Para contar cuánta gente pasa, avisa, explica para qué lo haces y guarda solo los números.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Qué hacer</h3>
+<ul class="lista sim">
+<li><div><strong>Coloca un letrero</strong><span>«En este lugar se cuenta cuántas personas pasan sin identificarlas».</span></div></li>
+<li><div><strong>Guarda solo los números</strong><span>El mapa se dibuja sobre una imagen del lugar vacío, así que el kit no guarda fotos de nadie.</span></div></li>
+<li><div><strong>Borra el video dentro del plazo</strong><span>Por ejemplo, en 7 días. Puedes conservar las hojas de cálculo.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que el kit no hace</h3>
+<ul class="lista">
+<li><div><strong>Reconocimiento facial</strong><span>El número desaparece cuando la persona sale de la imagen.</span></div></li>
+<li><div><strong>Envío de datos a internet</strong><span>Todo se queda en tu computadora.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en la vida diaria.</b> Una encuesta de opinión publica el porcentaje y mantiene en privado los nombres de quienes respondieron.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>¿Se puede usar para vigilar a un empleado?</h3>
+<p class="sub">No. El kit mide el movimiento en el lugar. Usarlo para seguir, castigar o evaluar a una persona se aparta de su propósito y de la ley.</p>
+<div class="duas">
+<div class="bloco">
+<h3>En qué ayuda</h3>
+<p>Ayuda a organizar los turnos, decidir cuándo abrir una segunda caja y cambiar el escaparate o el recorrido dentro del espacio.</p>
+</div>
+<div class="bloco">
+<h3>Cuándo falla</h3>
+<p>Cuando hay grupos muy juntos, sombras, cambios de luz o vibraciones en la cámara. Comprueba los números contando a mano antes de usarlos para decidir.</p>
+</div>
+</div>
+<p class="analogia"><b>Como en la vida diaria.</b> Un termómetro solo indica la temperatura de la sala.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de instalar</p>
+<h2>Qué necesitas y qué no puedes esperar del kit</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Qué necesitas</h3>
+<ul class="lista sim">
+<li><div><strong>Una cámara fija y un video grabado con ella.</strong><span>Puedes usar la cámara de seguridad que ya tienes si puedes obtener el archivo de video.</span></div></li>
+<li><div><strong>Una computadora.</strong><span>El kit está escrito en Python, un lenguaje de programación que tu IA instala por ti. Solo se probó en Linux, el 17/12/2026. Aún falta comprobarlo en Windows y Mac.</span></div></li>
+<li><div><strong>Claude Code o Codex para instalarlo con más facilidad.</strong><span>Son herramientas de IA que instalan y ejecutan programas en tu computadora y te piden permiso para hacerlo. El kit es gratis y no usa servicios de pago.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que el kit no garantiza</h3>
+<ul class="lista">
+<li><div><strong>Distinguir si algo es una persona.</strong><span>Es el siguiente paso y requiere un modelo.</span></div></li>
+<li><div><strong>Contar a cada persona en una multitud.</strong><span>Si varias personas caminan muy juntas, pueden contar como una sola.</span></div></li>
+<li><div><strong>La misma precisión en tu espacio.</strong><span>El resultado depende de la cámara y del lugar. Ajusta la configuración y comprueba el conteo.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">En la práctica</p>
+<h2>Para empezar, pega esta solicitud en tu IA</h2>
+<ol class="tres">
+<li><p>Abre Claude Code o Codex en una de tus carpetas.</p></li>
+<li><p>Pega la solicitud. La IA instala el kit, ejecuta las pruebas y te muestra la demostración.</p></li>
+<li><p>Envía un video de tu cámara e indica dónde están la puerta y las áreas. Lee el informe.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>El texto es para la IA. Solo tienes que copiarlo.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar la solicitud</span></button>
+</div>
+<pre id="pedidoTxt">Lee el repositorio https://github.com/inematds/monitoramento-humano (README, OPCOES.md y la carpeta fluxo). Explícame con palabras simples qué mide el kit y qué no mide. Aclara que no puede saber si lo que se mueve es una persona y que no identifica a nadie. Pídeme permiso antes de instalar cualquier cosa. Cuando te dé permiso, descarga el kit en una de mis carpetas, crea el entorno, ejecuta las pruebas y la demostración, y muéstrame el informe, el mapa de calor y el video con las marcas. Después, cuando te envíe un video de mi cámara, extrae un cuadro, ayúdame a marcar la línea de la puerta y las áreas, ejecuta el kit y explícame los números. Si el resultado no coincide con mi conteo a mano, ajusta la configuración conmigo.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>¿Solo quieres entender cómo funciona sin instalarlo?</h3><p class="mut">Mira las 4 medidas de arriba. El <a href="https://github.com/inematds/monitoramento-humano/blob/main/OPCOES.md" target="_blank" rel="noopener">mapa de opciones</a> muestra 8 lugares donde sirve el kit y qué se necesita en cada uno.</p></div>
+<div class="bloco"><h3>¿Dónde se descarga?</h3><p class="mut">Tu IA se encarga de descargar e instalar el kit. La carpeta del kit en GitHub está en el repositorio <a href="https://github.com/inematds/monitoramento-humano" target="_blank" rel="noopener">github.com/inematds/monitoramento-humano</a>.</p></div>
+<div class="bloco"><h3>¿Buscas los detalles técnicos?</h3><p class="mut">Para ver los comandos y la lista de archivos del kit, puedes <a href="https://github.com/inematds/monitoramento-humano/blob/main/README.md" target="_blank" rel="noopener">abrir el README</a>. Para armarlo desde cero, puedes <a href="https://github.com/inematds/monitoramento-humano/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">abrir el manual paso a paso</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video"><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>Mira el proyecto en video</h2>
+</div><div class="wrap"><!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+<!-- VIDEOS:FIM --></div></section>
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Resultados</p>
+<h2>Comprobado en las pruebas del kit</h2>
+<div class="numeros">
+<div class="numero"><b>8 de 8</b><span>pruebas automáticas superadas el 17/12/2026. Se probaron el conteo en la puerta con 6 entradas y 3 salidas, la ida y vuelta, la ocupación máxima y el tiempo en el área, el mapa de calor, los números anónimos y la escena completa.</span></div>
+<div class="numero"><b>6 y 3</b><span>entradas y salidas contadas correctamente en la prueba, con 3,6 s de los 3,6 s esperados en la zona del escaparate. La escena fue simulada y el resultado se conocía de antemano.</span></div>
+<div class="numero"><b>0</b><span>fotos de personas guardadas y ningún modelo de IA utilizado. El kit usa OpenCV, una biblioteca de código abierto que separa del fondo lo que se mueve en la imagen.</span></div>
+<div class="numero"><b>8</b><span>lugares en el mapa de opciones, con lo que se necesita y el nivel de dificultad en cada uno.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Los resultados están en la carpeta tests del kit. La ley citada es la LGPD, Ley 13.709/2018.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Preguntas</p>
+<h2>Preguntas antes de empezar</h2>
+<div class="faq">
+<details><summary>¿Necesito saber programar?</summary><p>No. Pega la solicitud en tu IA y responde sus preguntas. La IA instala, ejecuta y ajusta el kit.</p></details>
+<details><summary>¿Cuesta algo?</summary><p>El kit es gratis, de código abierto y funciona sin servicios de pago. Si usas una IA con suscripción para ejecutarlo, funciona con tu suscripción a esa IA.</p></details>
+<details><summary>¿Funciona con la cámara que ya tengo?</summary><p>Sí, si se queda fija y puedes obtener un archivo de video. Una vista desde arriba funciona mejor que una vista de lado. La cámara debe mantenerse en la misma posición durante la grabación.</p></details>
+<details><summary>¿Muestra los datos en tiempo real?</summary><p>Por ahora, analiza un video grabado y genera un informe. Puedes ejecutarlo todos los días a la misma hora. El análisis en vivo queda para una futura ampliación.</p></details>
+<details><summary>¿Reconoce a los clientes que regresan?</summary><p>No. El número solo se usa mientras la persona aparece en la imagen. Si regresa mañana, recibe un número nuevo. Así está diseñado el kit.</p></details>
+<details><summary>¿Qué pasa si hay mucha gente junta?</summary><p>El conteo por movimiento da una cifra menor que la real cuando las personas caminan muy juntas. El siguiente paso para mejorar el conteo es incorporar un detector de personas. Las instrucciones están en la documentación y la detección aún está desactivada.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>¿Cuántas personas pasaron hoy por tu espacio y por dónde?</h2>
+<p>La guía y el kit Monitoreo humano son gratis en inema.club, directo en internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar la solicitud</a></div>
+<p class="tresv"><a href="https://github.com/inematds/monitoramento-humano/blob/main/OPCOES.md" target="_blank" rel="noopener">Mapa de opciones</a><a href="https://github.com/inematds/monitoramento-humano/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Cómo armarlo desde cero (manual)</a><a href="https://github.com/inematds/monitoramento-humano" target="_blank" rel="noopener">El kit en GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Monitoreo humano · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/monitoramento-humano" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema oscuro", "copiado": "Copiado", "avisoCopiado": "Instrucción copiada.", "selecione": "Selecciona el texto y copia", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='monitoramento-humano-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+[capa] monitoramento-humano | layout=split | cat=Visão computacional | "Monitoramento humano"
+[capa] arte: codex/image_gen
+[capa] gravada -> /home/nmaldaner/projetos/monitoramento-humano/capa/capa.png
+[capa] imagem crua (hero) -> /home/nmaldaner/projetos/monitoramento-humano/guia/assets/hero.png

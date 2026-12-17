@@ -1,0 +1,17 @@
+{
+  "_nota": "Config da cena sintética (fluxo/sintetico.py). Coordenadas em pixels do vídeo 960x540.",
+  "rotulo": "SIMULACAO - cena sintetica",
+  "area_min": 300,
+  "aprendizado": 300,
+  "taxa_aprendizado": 0.0005,
+  "ignorar_primeiros": 5,
+  "raio": 70,
+  "linhas": [
+    {"nome": "porta", "a": [480, 540], "b": [480, 0]}
+  ],
+  "zonas": [
+    {"nome": "vitrine", "poligono": [[660, 320], [860, 320], [860, 470], [660, 470]], "min_quadros": 8}
+  ],
+  "calor_colunas": 32,
+  "calor_linhas": 18
+}

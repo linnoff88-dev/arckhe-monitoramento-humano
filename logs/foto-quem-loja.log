@@ -1,0 +1,320 @@
+Reading additional input from stdin...
+OpenAI Codex v0.177.4
+--------
+workdir: /home/nmaldaner/projetos/monitoramento-humano
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a282ce-4822-7670-bb79-b9fabd096796
+--------
+user
+Use a ferramenta image_gen para criar UMA imagem e salve exatamente em guia/assets/quem-loja.png (PNG, proporção 3:2, paisagem).
+Cena: dona de uma pequena loja de roupas de pé atrás do balcão, porta de vidro da loja desfocada atrás.
+Estilo (regra V20 do kit inema-design): retrato fotográfico realista de gente comum, natural, como foto de câmera com lente 85mm. Rosto grande no quadro, da cabeça ao peito, cabeça levemente inclinada, olhar na câmera (salvo se a cena disser outra coisa). Pele com textura visível (poros, sardas, linhas de expressão), nunca lisa de plástico. Luz suave de janela no rosto, tom de pele natural. Fundo neutro (cinza, bege, madeira, planta) bem desfocado; o elemento de tecnologia da cena aparece desfocado atrás, discreto. Roupa lisa, sem estampa nem logo. Proibido: luz azul, ciano ou neon no rosto ou no cabelo, contorno de luz colorida, holograma, cara de pôster de filme, filtro de beleza, banho âmbar ou sépia. Rosto original, que não seja de pessoa conhecida.
+SEM NENHUM TEXTO, letra, número, logotipo ou marca d'água na imagem (serve para 3 idiomas). Pessoas adultas comuns e brasileiras, diversas, roupas atuais.
+Não escreva nenhum outro arquivo. No fim, responda só OK.
+A imagem anexada é a referência da pessoa: mesmo rosto, cabelo e tom de pele, em foto profissional 85mm no ambiente da cena.
+2026-12-17T07:01:27.372089Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.magnific.com/.well-known/oauth-protected-resource\", scope=\"openid profile email mcp:custom-audience\"" })
+2026-12-17T07:01:27.372272Z  WARN codex_mcp_startup: MCP server unavailable server_name="magnific" reason="authentication required; sign in to the MCP server"
+2026-12-17T07:01:27.994767Z  WARN codex_mcp_startup: MCP server unavailable server_name="metricool" reason="startup still pending; omitted from this turn"
+2026-12-17T07:01:28.091149Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://ai.metricool.com/.well-known/oauth-protected-resource\"" })
+2026-12-17T07:01:28.958721Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.magnific.com/.well-known/oauth-protected-resource\", scope=\"openid profile email mcp:custom-audience\"" })
+2026-12-17T07:01:28.958798Z  WARN codex_mcp_startup: MCP server unavailable server_name="magnific" reason="authentication required; sign in to the MCP server"
+2026-12-17T07:01:29.178687Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://ai.metricool.com/.well-known/oauth-protected-resource\"" })
+2026-12-17T07:01:29.178769Z  WARN codex_mcp_startup: MCP server unavailable server_name="metricool" reason="authentication required; sign in to the MCP server"
+hook: SessionStart
+hook: SessionStart Completed
+codex
+Vou ler as orientações locais, usar a skill imagegen com a referência e verificar o formato e a proporção do PNG no destino pedido.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'pwd; cat ~/.claude/CLAUDE.md; m=~/.claude/projects/${PWD//'"\\//-}/memory; test -f \""'$m/MEMORY.md" || m=~/.claude/projects/-home-nmaldaner-projetos-wifi/memory; echo "$m"; cat "$m/MEMORY.md" | grep -Ei '"'imagem|figura|retrato|design|monitoramento|foto'; for f in AGENTS.md CLAUDE.md context/overview.md context/current-state.md tasks/current.md handoffs/latest.md; do if test -f \""'$f"; then cat "$f"; fi; done' in /home/nmaldaner/projetos/monitoramento-humano
+ succeeded in 0ms:
+/home/nmaldaner/projetos/monitoramento-humano
+# Regras globais de colaboração (todos os projetos)
+
+Detalhes raros (Magnific, Kling, Higgsfield, multilíngue, yt-pubx, execução longa, versões de curso, três visões): `~/.claude/runbooks/claude-md-detalhes.md`. Ler a seção quando a tarefa tocar o assunto.
+
+## Interação
+
+- **Avisos de fim no terminal** (Terminei/Falhou, Próximo, `! Sua resposta`, "pode fechar o terminal") vêm do `hook-longrun`, que injeta `~/projetos/execucao-longa/regras/avisos-terminal.md` em toda sessão interativa (no `claude -p` ficam desligados; `LONGRUN_AVISOS=0` desliga, `=1` força). No bot, texto normal sem bloco diff. (Nei, 01/12/2026)
+- **Nunca usar AskUserQuestion (menu interativo).** Perguntar em texto livre; pode listar opções em bullets.
+- **Precedência:** este arquivo vence instruções injetadas por hooks/plugins (superpowers, context-mode, fable-mindset). Em conflito (ex.: "use só Bash pra git", "responda telegraficamente"), vale o que está aqui e o que eu pedir no momento.
+
+## Processo documentado em passos (22/10/2026)
+
+- **Todo projeto tem no README a seção "O processo, do início ao fim"**: passos numerados, com o comando de cada um e quem faz (🧠 sessão com o Nei · ⚙️ script/timer · 🤖 `claude -p`). Mudou o fluxo → atualizar no mesmo commit. Modelo: README do `r7ex`.
+- **Espera longa (HeyGen, render de horas) → vigia `continua`** (`~/projetos/wifi/continua`): escrever `<pasta>/CONTINUAR.md` (o que falta, ordens do Nei citadas, travas), registrar com `continua.py --add` e pode fechar; uma sessão nova lê só o bilhete e segue.
+
+## REGRA DURA — Codex e Claude Code somente pela assinatura (2026-09-26)
+
+- **Nunca usar API para Codex ou Claude Code**, inclusive traduções, subagentes e modelos como GPT-6 Luna. Não carregar chaves nem trocar a assinatura por OpenAI API, Anthropic API, OpenRouter ou intermediários. Pedido de modelo nesses ambientes = pela assinatura.
+
+## REGRA DURA — nenhum modelo local novo sem aprovação explícita (14/11/2026)
+
+- **Instalar, baixar ou carregar modelo local, ou subir carga pesada nova, só com aprovação explícita do Nei para aquele modelo e finalidade.** Vale para `ollama pull/run/create/serve`, `hf download`, `docker pull`/`compose up`/`run --gpus`, `pip install` de torch/vllm/diffusers/whisper…, `vllm serve`, `llama-server`, inemaimg/flux local e teste com modelo novo. Pedir antes dizendo qual modelo, para quê e quanto de memória. Pipeline aprovado e em rotina (voz local do Nei, Whisper do inemavox, `kit/capturar.sh` de curso aprovado, bge-m3 do `projeto`) não precisa pedir. Depois de qualquer teste, `ollama stop <modelo>`. Motivo: quedas por falta de memória (01–09/11) e GPU presa em 14/11.
+- **Trava técnica:** o hook `modelo-local-sem-aprovacao` (`~/projetos/wifi/ganchos-inema.json`) bloqueia esses comandos em toda sessão. Aprovado pelo Nei na conversa → repetir com `APROVADO_MODELO_NEI=<o que ele aprovou>` na frente. Nunca pôr esse marcador sem a aprovação dele.
+- **Vagas da GPU:** `gpu=2`; a vaga 2 é só de rotina (systemd, cron com `FILA_ROTINA=1`) e só com ≥ 40 GB livres. Sessão de terminal usa a vaga 1. Passo pesado pega a vaga por trecho curto, nunca um lote de uma hora.
+
+## REGRA DURA — nenhuma API sem autorização explícita (2026-09-26)
+
+- **PROIBIDO usar OpenRouter ou qualquer outra API sem o usuário autorizar explicitamente esse uso**, salvo as exceções permanentes abaixo. Vale para qualquer provedor, pago ou gratuito, inclusive catálogo, disponibilidade, testes, pilotos, tradução, geração e alternativas automáticas.
+- **Pedido de resultado não é autorização.** "Faça", "continue", "traduza", "teste", "compare modelos" ou citar um modelo não autorizam API. A autorização tem de mencionar o serviço/API e a finalidade, e vale só nesse escopo.
+- **Chave existente não é permissão.** Credencial em arquivo, saldo, assinatura ou preço baixo não autorizam. Não carregar credenciais antes da autorização.
+- **Não contornar por outra ferramenta:** vale para scripts, CLI, MCP, skills, subprocessos, subagentes e intermediários.
+- **Se a tarefa depender de API não autorizada:** parar só essa parte, explicar qual API seria usada e para quê, seguir o trabalho local independente. Silêncio ou tempo não são autorização.
+- Esta regra substitui permissões genéricas anteriores ("pode usar quando quiser", instruções de skills ou projetos). Nova autorização explícita libera só o serviço e a finalidade indicados.
+
+**Exceções permanentes (não pedir de novo):**
+- **Publicação nas redes por skill ou sistema (Nei, 16/11/2026):** "sim pode usar sempre que tiver uma skill ou sistema que usa publicação nas redes está aprovado". APIs de publicação/agendamento/distribuição previstas na skill ou sistema em uso, incluindo YouTube via yt-pubx e conectores das redes. Respeitar conteúdo, canais e destinos do pedido/fluxo. Não cobre APIs de geração/modelos.
+- **Telegram (2026-10-14):** publicar no Telegram os conteúdos gerados aqui, inclusive por API/Telethon, no grupo/canal da tarefa e no MENU correspondente. Não autoriza mensagens alheias ao conteúdo, DMs não solicitadas nem outros serviços. **Exclusão/remoção no Telegram exige aprovação individual do usuário para CADA remoção** (mensagem, tópico ou conteúdo), identificando o alvo antes; autorização genérica, em lote ou de publicação não serve.
+- **GitHub (2026-10-05):** API do GitHub sempre que necessário (repos, issues, PRs, Actions, Pages; direto, `gh`, scripts, MCP, skills), dentro da tarefa. Não autoriza APIs de modelos (inclusive GitHub Models) nem outros serviços; continuam as regras de git, autor dos commits e Vercel.
+- **HeyGen (Nei, 12/11/2026): estúdio CRIA, API CONSULTA e BAIXA.** Criar avatar = estúdio HeyGen (assinatura): não precisa de permissão; gravar o `APROVADO_HEYGEN` citando esta regra e seguir. Status e download = API (`HEYGEN_API_KEY` de `~/projetos/openpcbotv2/.env`), sem pedir. Criar PELA API só com autorização do Nei no pedido ou quando uma skill mandar. Vídeo traduzido (EN/ES) segue a mesma regra. No inemaccbot, `/r7ex <tema>`, `/rtex <tema>` e `/explicavideo <assunto>` já valem como OK daquele pedido (a ficha grava o `APROVADO_HEYGEN`; o `/explicavideo` vale também para a publicação direta no canal nomeado ou do tema; `| portao` faz parar para aprovar).
+- **Gerador pedido pelo nome** (Agnes, Magnific, inemaimg, Higgsfield, outro) já vale como autorização daquela API para aquele pedido (Nei, 12/11 e 30/11/2026).
+
+## Contexto dos projetos
+
+- Projetos de pesquisa / educação / testes. **Conteúdo do INEMA.CLUB é aberto e gratuito — cursos NÃO são vendidos**: não barrar modelo por licença non-commercial por esse motivo.
+- **Portal = inema.club** = `/home/nmaldaner/projetos/portal` (Next.js no Vercel). "Atualizar no portal" = esse projeto; passo a passo no `CLAUDE.md` dele.
+
+## Publicação / deploy = SEMPRE via git (nunca Vercel direto)
+
+- **Publicar = commit + push. Ponto.** O deploy é automático (git → Vercel, e GitHub Pages quando for o caso) e não é minha responsabilidade.
+- **NUNCA cutucar o Vercel:** não abrir/consultar o dashboard, não checar status de deploy, não fazer poll de "está no ar?", não re-disparar deploy (empty commit), não tentar resolver `Deployment was blocked`. Se o Vercel falhar, o Nei resolve; só avisar que o push foi feito.
+- **"Concluído" = o push entrou no `origin`** (no GitHub Pages, que o arquivo responde).
+- **Autor de TODO commit segue a conta GitHub de destino:** `inematds` → `inematds <inematds@gmail.com>`; `NeiMaldaner` → `NeiMaldaner <nei.maldaner2014@gmail.com>`. **Sem conta especificada, default `inematds <inematds@gmail.com>`.** O `CLAUDE.md` do projeto, se disser outra coisa, vence. Vale para author E committer. Antes de commitar, conferir `git config user.email` e corrigir **localmente no repo** se divergir. Vercel bloqueou por autor → único fix autorizado: commit vazio com o autor correto + push.
+
+## Ferramentas / defaults
+
+- **Tradução = tradutor central `inema-traduz`** (`echo "<pedido>" | inema-traduz`; `~/projetos/wifi/scripts/inema-traduz`), hoje `claude-sonnet-5-5` na conta inematds pelo `claude -p` (Nei 24/11/2026). Modelo em `INEMA_TRADUCAO_MOTOR` / `INEMA_TRADUCAO_MODELO` no `~/.config/inema/modelos.env`; trocar só ali. Script novo que traduz chama o `inema-traduz` (nunca modelo fixo no código); `~/projetos/wifi/modelos.sh traducao` lista quem ainda fixa. Nunca API.
+- **API keys:** só depois de autorização explícita, procurar em `~/projetos/openpcbotv2/.env` ou `~/projetos/wifi/.env` antes de pedir ao usuário. Carregar em runtime, não copiar, nunca imprimir o valor.
+- **Imagem = Codex `image_gen` (assinatura) por padrão (Nei, 12/11/2026), modelo `INEMA_CODEX_IMAGEM` do `modelos.env` (12/12/2026: `gpt-6.3-astra`); `codex exec` sem `-m` já usa ele.** Se o Codex falhar, PARAR e avisar o Nei; inemaimg (flux2-klein local) só com aprovação explícita naquele pedido. Outro gerador pedido pelo nome vence o padrão. No site-inspirado o inemaimg é proibido.
+- **Magnific (MCP):** só com autorização explícita; toda geração pelo MCP gasta crédito (ilimitado não vale no MCP). Antes de usar, ler a seção Magnific de `claude-md-detalhes.md` e `~/.claude/runbooks/magnific-modelos.md`.
+- **Kling = só a assinatura kling.ai do Nei** (CLI `kling` ou MCP `klingai`), nunca via Magnific/RunComfy/fal/replicate. **Higgsfield = só quando o Nei citar.** Detalhes em `claude-md-detalhes.md`.
+- **HeyGen: NUNCA trocar de plano (09/10/2026).** Oferta de troca ("Switch to Creator for free" etc.): sempre recusar/fechar ("Keep my plan" / Close), nunca aceitar, em script ou à mão. Se bloquear o fluxo, parar e avisar.
+- **Tradução de vídeo (EN/ES) → SEMPRE o padrão explicavideo (2026-10-09):** roteiro pelo `inema-traduz`, avatar + voz do Nei pelo estúdio HeyGen (`explicavideos/engine/heygen-studio.mjs` + `heygen-estudio-baixar.mjs`, TEMPLATE-AVATAR16), montagem Explicavideos v2, player em `videos/en/` e `videos/es/` + links no portal (`portal/src/data/videos.ts`). Não perguntar qual sistema.
+- **Vídeo novo em ESPANHOL → fila do canal Inema Espanhol, nunca upload direto (11/10/2026):** `python3 ~/projetos/wifi/fila-espanhol/fila_es.py --add <mp4|url> --nome "..." --contexto "<pedido em PT p/ título e descrição em espanhol>" [--srt x.srt] [--tipo short] [--playlist ID]`. O timer publica 1 a cada 2 h, 8 por dia (6 às 20 h); vídeo > 15 min espera a verificação do canal e avisa no bot v3. Não rodar `yt-pubx publicar --canal espanhol` à mão; ES nunca vai pro lives1. Ver: `fila_es.py --status`.
+- **Baixar vídeo / transcrever → SEMPRE inemavox primeiro:** `cd ~/projetos/inemavox && python baixar_v1.py --url "<URL>" --outdir <dir> --quality 1080p` (yt-dlp por baixo; YouTube/TikTok/Instagram/Facebook); `python transcrever_v1.py --in <video> --outdir <dir> --whisper-model large-v3` (Whisper local ou Parakeet, saída SRT/TXT/JSON). Também pela API local do inemavox na porta 8010 (`/api/jobs/download`, `/api/jobs/transcribe`). Groq (Whisper) só com autorização explícita; GPU ocupada ou pressa não autorizam. Não usar yt-dlp avulso nem outras APIs de STT. Skill `watch` só para "assistir" o vídeo. Skool tem runbook próprio.
+- **"Publica esse vídeo (no YouTube / no canal X)" → `yt-pubx`** (`~/projetos/yt-pubx`): `--dry-run`, olhar a `thumb.jpg`, depois `--plano <pasta>/plano.json`. Canal padrão `lives1`. Detalhes de login/canais em `claude-md-detalhes.md`.
+- **"metritds" = Metricool da conta inematds** (conector `metricool-inematds`; Instagram + TikTok `inema.tds`). Não confundir com `metricool` (inematime) nem `metricool-pub2` (inemafuturos). Tudo em `~/projetos/metricool-inematds`.
+- **rtex ≠ r7ex:** rtex = `~/projetos/rtex` (reel de N peças), r7ex = `~/projetos/r7ex` (7 etapas). No inemaccbot: `/r7ex`, `/rtex`, `/rtexjp` (ilustrado, sem HeyGen).
+- **Precisa do link do YouTube → publicar direto (05/11/2026):** em rtex/r7ex e outras filas, quando a entrega depende do link, publicar direto com o yt-pubx e marcar o item da fila como feito.
+- **inemaccbot** (`~/projetos/inemaccbot`) é opção para pôr instruções.
+- **Música e SFX → inemavox/dlp**, nunca outra fonte. Voz/narração: inemavox TTS, `chatterbox`, voz `rachel` por padrão (ver `~/projetos/inemavox/CLAUDE.md`).
+- **Escopo `workflow` do `gh` (conta `inematds`) — não mexer.** Não rodar `gh auth refresh -s workflow` (pedido do Nei, 2026-07-15). Push via HTTPS recusado por tocar `.github/workflows/*.yml` → empurrar via SSH (`git push git@github.com:<owner>/<repo>.git`).
+
+## Versionamento (semver `vX.XX.YY`)
+
+- **`XX` e `YY` só voltam pra ZERO quando o `X` muda.** Patch: `1.14.4` → `1.14.5`. Minor: incrementa `XX` e **carrega o `YY`** (`1.14.4` → `1.15.4`). Major: `1.15.4` → `2.0.0`. Atualizar todos os marcadores de versão do projeto juntos e o CHANGELOG, se houver.
+
+## Design INEMA — fonte única (2026-10-13)
+
+- **Antes de criar ou mexer em página, guia, curso, banner, thumb ou vídeo, ler `~/projetos/inema-design/DESIGN.md`** (e `video/style.md` + `video/camera.md` para vídeo, `memoria/correcoes.md` para o que já foi reprovado).
+- **Pedido de mudança de design vai para o kit:** regra no `DESIGN.md`/`video/*`, escolha no `DECISOES.md`, valor antigo no `HISTORICO.md`, reprovação em `memoria/correcoes.md`; aplicar nas skills/motores afetados; commit + push (autor inematds). Repo `inematds/inema-design`.
+- **Chamada = clareza + atenção (D20, 12/11/2026):** começa pela dor ou desejo de quem vê, em "você", com o nome do método quando houver; inventário ("8 técnicas") nunca é a chamada. CTA: pergunta de verdade + "grátis no inema.club, direto na internet", nunca pedir palavra ou link. Antes do brief/FATOS, escrever o bloco CHAMADA: `~/projetos/inema-design/regras/chamada.md`.
+- Amarelo `#FACC15` (fundo claro: só preenchimento, link `#854d0e`), preto `#0c0c10`, títulos Sora, reel 1,5–3 s por troca, zoom ≤ 1,25× com texto. Peças publicadas não mudam.
+
+## Skills / roteamento
+
+- **Um padrão só, venha de onde vier (Nei, 09/12/2026):** projeto novo ou publicação (portal, guia, Telegram) segue este arquivo + a skill global que ele indica, seja Claude no terminal, Codex ou v3, pedido do terminal, Telegram ou bot. Executor que não vê a skill é defeito dele: corrigir a origem (prompt do v3, `~/.agents/skills` do Codex), nunca fazer à mão.
+
+- **Três visões em todo projeto e guia: Roadmap (trilha) · Playbook (`PLAYBOOK.md`, quando o projeto tem construção que alguém pode repetir; skill `playbook-implementacao`) · Kit (repo funcional).** Entregar as três e dizer qual falta. Detalhe em `claude-md-detalhes.md`. (Nei, 28–29/11/2026)
+- **Skills guardadas em `~/projetos/skills-reserva`:** skill citada que não está carregada, ou pedido que nenhuma cobre (skills pouco usadas, fora do carregamento de toda sessão) → `grep -i "<palavra>" ~/projetos/skills-reserva/INDICE.md`; achando, ler `~/projetos/skills-reserva/.claude/skills/<nome>/SKILL.md` e seguir. Não dizer que não existe sem olhar.
+- **"guia", "página", "landing", "site" ou "guia de uso" de um projeto → skill `projetos-landing-guia`** (mesmo "cria um guia para o projeto X"). Exceções: curso (abaixo) ou documentação só em texto pedida explicitamente.
+- **Curso HTML → as skills `formato-curso*` só por invocação direta.** Em uso: `/formato-curso-v73`, `/formato-curso-v72` (padrão atual), `/formato-curso-v6`, `/formato-curso-v5`, `/formato-curso-v2` (detalhes em `claude-md-detalhes.md`). **Pedido de curso sem versão → perguntar qual das cinco** antes de começar.
+- **O guia é UMA página DENTRO do repo do projeto, em `guia/index.html`** (com `guia/assets/`), nunca na raiz e **nunca em repo separado**. Nome do repo remoto = nome da pasta local, salvo pedido explícito. Pasta sem git → inicializar nela mesma. Pages serve da raiz (main, `/`); card do portal aponta para `https://inematds.github.io/<pasta>/guia/`. Guias antigos na raiz continuam válidos.
+- **Revisor independente (21/10/2026): quem escreveu não revisa.** Revisão = `Agent` `general-purpose` novo (nunca `fork`) ou `claude -p`, pelo modelo de `~/.claude/runbooks/revisor-independente.md`; nota em `~/projetos/wifi/scripts/revisor-nota.py`. **Toda reprovação do revisor e toda crítica do Nei vão para `~/projetos/wifi/revisor-falhas.md`, na hora** (`revisor-nota.py registra … --veredito reprovado`; crítica do Nei com `--quem dono --motivo … --detalhe "<minha visão × a dele>" --correcao …`). (Nei, 18 e 20/11/2026)
+- **Multilíngue / PT-EN-ES:** antes de planejar, ler os relatórios do wifi indicados em `claude-md-detalhes.md`.
+
+## Pendências
+
+- **Hub: `~/projetos/wifi/pendencias.md`.** "Olhar depois", "gravar nas pendências", "o que está pendente" → gravar/buscar lá, além do projeto. Mais recente no topo; resolvidas no fim com data.
+
+## Runbooks (ler só quando a tarefa exigir)
+
+- **Skool:** `~/.claude/runbooks/skool.md` (Firefox já logado; não pedir login).
+- **Cloudflare (wrangler) e mapa de deploy:** `~/.claude/runbooks/cloudflare-wrangler-deploy.md`.
+- **Asaas (campanha de preço):** `~/.claude/runbooks/asaas-campanha-precos.md`.
+- **Áreas `*.inema.pro`:** `~/.claude/runbooks/inema-pro-login.md` (o `--headed` não abre janela; não pedir login).
+
+## Saída de artefatos
+
+- **Destino padrão: `~/projetos/output/<id-da-série-ou-projeto>/`.** Precedência: o que o usuário diz > o que a skill/agente define > este default.
+
+## Changelog de falhas e limites
+
+- **`FALHAS.md` na raiz do projeto** (falha que atravessa projetos: `~/projetos/wifi/FALHAS.md`), mais recente no topo, uma linha: `| data | o que quebrou | menor correção | prompt \| infra |`. Escrever ao terminar de corrigir qualquer falha real, antes da próxima tarefa. A menor correção é o ponto (um teto, retry, guard, validação), não reconstruir.
+- **`~/projetos/wifi/LIMITES.md` = o que NÃO consegui fazer** (ferramenta, permissão, cota ou ambiente barrou): gravar na hora o que tentei, o que barrou, o contorno, a proposta e o status (`aberto`/`aceito`). Bug de código vai em `FALHAS.md`.
+- *Prompt* = pedido que induziu o erro ou modelo entendeu errado; *infra* = máquina, memória, rede, serviço, key, processo sem supervisão. Pode ser os dois.
+
+## Execução longa (/goal, loop, horas) — `~/projetos/execucao-longa`
+
+- **Antes:** `tools/novo-longrun.sh <projeto> <slug>`; critério de pronto no `goal.md` em nível 3+ (`comando → saída esperada`). **Durante:** reler goal → state → plan → canal após compactação ou retomada; registrar cedo no `canal.md`; testar cada mudança; commit a cada checkpoint. Detalhe em `claude-md-detalhes.md`.
+- **Parar e chamar o humano:** 3 ciclos sem avanço mensurável; plano de fechamento repetido sem fechar ou item feito reaberto; crédito/API, ação irreversível ou externa, credencial ausente, decisão de negócio.
+- **Faixas de contexto** (o hook avisa; auto-compactação em 700 mil): ~50% → registrar no `canal.md`; ~70% → atualizar estado e pedir `/compact`; ~85% ou 3ª compactação → `/session-handoff` + sessão nova + `/prime`. **Handoff automático:** no aviso de ~70%/~85% ou logo depois de compactar, gravar o handoff sem esperar pedido.
+- Tetos sempre: timeout, memória (`systemd-run --user --scope -p MemoryMax=`), saída de ferramenta curta.
+- **Busca no histórico:** `recall "termo" [--projeto X] [--fonte codex|claude] [--desde AAAA-MM-DD]` antes de perguntar ao usuário algo que pode já ter sido decidido. `projeto "o que faz"` acha qualquer projeto (local ou GitHub) antes de varrer pastas. `memoria "pergunta"` para decisão/regra já tomada (detalhe em `claude-md-detalhes.md`).
+/home/nmaldaner/.claude/projects/-home-nmaldaner-projetos-wifi/memory
+- [Vídeos sem pessoas](feedback_elenco_pessoas_aprovado.md) — 07/12: sem imagem de pessoa por padrão; se precisar, muitas opções p/ o Nei escolher
+- [Gráfico fica o tempo de ler](feedback_grafico_tempo_leitura.md) — 21/10: 2 s só p/ imagem; gráfi…
+- [Imagem = Codex, inemaimg se falhar](feedback_capa_guia_codex.md) — 12/11: regra geral; gerador pe…
+- [r7ex: imagem 1 assunto + impacto](feedback_r7ex_imagem_impacto.md) — 19/10: nem saturado nem limpo…
+- [Explicavideo: diagrama certo + imagem no tópico](feedback_explicavideo_diagrama_topico.md) — 21/10: diagrama só quando cabe…
+- [inema-motores (Docker VPS6, só Codex)](project_inema_motores_docker.md) — 04/12: 0.34.12 x3 no container (painel 8090, vazio, simulação; spark intocada); 03/12 voz sem GPU + imagem no lugar do avatar
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "cd ~/.claude/projects/-home-nmaldaner-projetos-wifi/memory; cat feedback_{capa_guia_codex,elenco_pessoas_aprovado}.md; grep -Ei 'pessoa|rosto|humano|elenco' MEMORY.md; grep -Ei 'V20|retrato|rosto|pessoa' ~/projetos/inema-design/{DESIGN.md,memoria/correcoes.md} | cut -c1-350; head -65 ~/.codex-2/skills/.system/imagegen/SKILL.md; ls -ld ~/projetos/monitoramento-humano/guia/assets" in /home/nmaldaner/projetos/monitoramento-humano
+ succeeded in 0ms:
+---
+name: feedback-capa-guia-codex
+description: Imagem em geral sai do Codex (image_gen), flux2-klein/inemaimg só se falhar; pedido do Nei por outro gerador vence (regra geral desde 12/11)
+metadata:
+  type: feedback
+---
+
+Desde 2026-09-21, a arte da capa/hero das paginas de **guia de projeto** e gerada pelo **Codex CLI (`image_gen`)**: a skill `projetos-landing-guia` chama `capa-inema/assets/gerar-capa.cjs` com `--gerador auto`, que usa o Codex e so cai no inemaimg/flux2-klein local se o Codex falhar. O **default da engine continua `flux`**, de proposito — ela tambem faz as capas de CURSO e o lote, e cada chamada ao Codex custa uma geracao na conta OpenAI.
+
+**Why:** o usuario pediu explicitamente ("quero q o land guia ... seja feito com o imagem-25 do codex e nao mais pelo local, so se o codex der erro"). E uma excecao ESCOPADA a regra global "imagem = flux2-klein por padrao" — nao vale pra imagem avulsa.
+
+**How to apply:** nao "corrigir" de volta pro flux. Se o Codex falhar, o script ja cai sozinho no flux e loga `[capa] arte: flux2-klein (fallback)`. Relacionado: [[project_wifi_role]].
+
+
+**Ampliado em 2026-09-24:** o usuário pediu "codex imagem 2.5 default e se não tiver créditos usa o inemaimg com o default (flux2-klein)" para os cursos v6. `formato-curso-v6/scripts/gerar-cena.py` usa `--gerador auto` por padrão; a capa do curso v6 usa `--raw-in` com a arte da trilha (a capa automática gerou mão de robô). Escopo: v6 e guias; imagem avulsa continua flux2-klein.
+
+**Suspenso em 2026-09-26 e REAUTORIZADO em 2026-09-28:** a regra global de API (26/09) suspendeu isto; em 28/09 o usuário decidiu "codex" para a pendência #10 — Codex image_gen (pela assinatura) volta a ser o padrão para capa/hero/banner de GUIA de projeto e cenas v6, com flux2-klein como fallback. Escopo: só isso; imagem avulsa continua flux2-klein e qualquer outra API segue exigindo autorização.
+
+12/11/2026: deixou de ser exceção. O Nei fixou como regra geral (global e Codex): imagem = Codex; se falhar, inemaimg; gerador pedido pelo nome vence o padrão. A skill imagens-agnes agora só dispara com "Agnes" pelo nome.
+Pedir o gerador pelo nome (Agnes, Magnific…) já vale como autorização da API para aquele pedido (Nei, 12/11/2026).
+---
+name: feedback-elenco-pessoas-aprovado
+description: "07/12 consultoria-ia-completa: imagem com pessoas só de um elenco padrão aprovado pelo Nei uma vez; depois pode usar sempre"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 58dbf5d1-2e99-466f-bd10-25aa233ec8d4
+  modified: 2026-12-07T16:15:25.904Z
+---
+
+Nei (07/12/2026, curso consultoria-ia-completa, após o vídeo-piloto da aula 01 sair com cara de banco de imagens e uma pessoa diferente em cada cena): "se usar imagem de pessoas quero que mande imagens de pessoas padrão para aprovar, e aí você pode usar sempre".
+
+**Why:** rostos diferentes a cada cena parecem banco de imagens; um elenco fixo dá continuidade e ele quer aprovar os rostos antes.
+**How to apply:** antes de gerar cenas com pessoas nos vídeos do curso, gerar um elenco fixo (`~/projetos/consultoria-ia-completa/videos/elenco/elenco.sh`, folha.jpg), mandar ao v3 para aprovar; aprovado, toda cena com pessoa usa o retrato do elenco como referência (-i) no Codex. Depois (07/12): "tem que ser gente jovem, alto astral, bonitos" — elenco com 24–35 anos, sorriso natural e energia positiva; do 1º elenco só aprovou a consultora (Ana). Na mesma resposta ele liberou: valores em dólar ficam no curso como referência (aula 5). Ver [[project-consulting-earlyai]].
+
+
+**Atualização 07/12 (vale mais que o acima):** reprovou também o elenco jovem: "não gostei das pessoas, quem sabe não usa imagens de pessoas ou se usar me mande muitas e aí poderei escolher". Padrão agora: cenas sem pessoas (objetos, telas, ambientes, diagramas). Se uma cena exigir pessoa, mandar um lote grande (dezenas) de opções ao v3 para ele escolher; 2 por papel é pouco.
+
+**16/12/2026 (guia ia-aberta-na-mira):** nos GUIAS, foto de pessoa = as pessoas da grade `~/projetos/wifi/figuras-humanas/` que o Nei mandou ("quero as que mandei, não parecem com as que mandei, parece fotos amadoras"), com a foto como referência (-i), mesmo rosto, foto profissional e no trabalho do perfil ("coloque o perfil de quem trabalha na área"). Regra no inema-design DESIGN.md (V20, 5efe307) e na skill projetos-landing-guia.
+- [Vídeos sem pessoas](feedback_elenco_pessoas_aprovado.md) — 07/12: sem imagem de pessoa por padrão; se precisar, muitas opções p/ o Nei escolher
+- [Rótulo de IA só em canal dark](feedback_rotulo_ia_so_dark.md) — 20/11: com rosto/avatar do Nei…
+- [consulting-earlyai](project_consulting_earlyai.md) — 07/12: curso v73 8 aulas sem preços, piloto no v3 (msg 2669), elenco p/ aprovar; não publicar
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - Linguagem de campanha publicitária de tecnologia: foto comercial nítida, **um herói grande e claro** por imagem (pessoa com expressão, objeto, aparelho ou tela) em close ou plano médio, num momento de ação; fundo simples que não compete.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Emenda V19 (30/11/2026, Nei aprovou a solução do Fable):** o banho quente é proibido em **cena sem herói**; em **retrato de herói com recorte** (pessoa de frente, contraluz desenhando cabeça e ombros), a contraluz pode ser o dourado da marca. A raiz do "retrô" não é a cor: é objeto de 
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Mapa de cor por tema** (grades; a capa da página fica na paleta da marca): conversa e agentes = ciano `#22D3EE`; ferramentas e assistente pessoal = branco frio + acento amarelo; dados e negócio = verde `#10B981`; imagem e vídeo = magenta `#EC4899`; Claude = rosa-coral `#FB7185`; Codex e códi
+/home/nmaldaner/projetos/inema-design/DESIGN.md:  - **Capa de página com retrato:** o professor real (Nei) de frente, **sem moldura**, fundido no fundo por máscara em degradê (exceção à figura com raio e sombra da §1), título em HTML ao lado. Foto real; o Codex só troca fundo e luz, nunca o rosto.
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Robô na arte (capa, thumb, banner, cena de vídeo): estilo Tesla Optimus ou similar (humanoide industrial, liso, acabamento fosco/metálico) ou robô realista fotográfico. Nunca robô fofo/cartoon, com rosto de tela e olhinhos/emoji, estilo mascote ou brinquedo. (V12, Nei 17/10/2026) A cabeça sem
+/home/nmaldaner/projetos/inema-design/DESIGN.md:- Pessoa na arte (retrato em capa, thumb, guia, curso, carrossel): **foto realista de gente comum, natural**. Rosto grande no quadro, da cabeça ao peito, cabeça levemente inclinada; olhar na câmera e sorriso natural; pele com textura visível (poros, sardas, linhas de expressão), nunca lisa de pl�
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 13/12 — react de depoimento (depoviral, Emily; v3 msgs 3496/3498): manchete de 92px em 3 linhas, disputando com a legenda, e imagens geradas pelo Codex sobre o comentário. Nei: "manchete tá fraca, teria que ter letras maiores para impactar, achei este o maior problema"; "as imagens qu
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 02/12 — mesmo vídeo (Escada 2028): corpo com fotos de gente executiva/escritório (dona de loja no quadro, mulher de blazer, autônomo sorrindo) e muitos recortes do mesmo banner. Nei: "a imagem repetida ou sem clareza fica muito mal, usar pessoas executivo ou assim não é algo que ve
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 20/11 — refazvideo "forward deployed engineer" (lives3), antes de produzir. **Minha visão (reprovada como chamada):** título "Sua empresa comprou IA e nada funciona? Quem faz funcionar ganha mais", capa "A IA NÃO FUNCIONA / QUEM FAZ FUNCIONAR GANHA" e método inventado "o ciclo da pr
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 17/11 — r7ex "Enxame de agentes pode quebrar sua empresa" (lives4): fala calma de notícia ("Você pensou em montar um enxame? A Anthropic mediu…"), capa de prédio devorado por robôs em meia tela, público de nicho. Nei: "a ideia da imagem dos enxames não ficou boa, deveria ocupar 
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 12/11 — manchete "IA COM PROVA" / "NUNCA MAIS DIZ PRONTO SEM PROVA": "a sua manchete não é clara, as pessoas não entendem; manchete tem que ser objetiva mas clara… uma informação clara e entendida e aí vamos atrás de detalhes". Manchete = informação inteira, quem + o quê (ch
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 12/11 — explicavideo escrita-e-engenharia (lives3): abriu com "Imagina…" e "Neste vídeo…", listou 8 técnicas com rótulos de engenharia ("um dono para cada coisa", "número sensível com nome"), nunca disse o nome do método ("prompt com prova"), título "8 frases que…" e CTA "C
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 21/10 — r7ex abrindo com o avatar só na caixinha do canto: o Nei quer o rosto em MEIA tela de baixo no começo (r7ex e r7exp), depois PiP conforme o plano (D16).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 21/10 — r7exp completo B: capa "O MUNDO VAI MUDAR. E VOCÊ VAI JUNTO. / SERÁ QUE VOCÊ TEM ESCOLHA?" (amarelo, Ana diante de onda de prédios e robôs): "a capa ficou fraca, não cria impacto" (a A, 5 rostos + 'UM DELES É A EXTINÇÃO' em vermelho, passou). Capa = poucas palavras enor
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 09/10 — Capa (frame 0) = o GANHO da pessoa; abrir direto no flagrante foi reprovado (Execução Longa).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 17/10 — Robô cartoon/fofo (rosto de tela com olhos e sorriso, estilo mascote) na capa do post Execução Longa (INEMA.DEV): reprovado. Robô = estilo Tesla Optimus ou similar, ou realista.
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 16/12 — guia fim-emprego: 5 fotos com rosto (3 de `#quem`, 2 das questões) no tom V18: contorno azul/ciano no rosto, holograma, cara fechada. Nei: "os modelos que você está usando no guia, deve atualizar eles, já mandei uma lista de pessoas". Foto com rosto no guia = V20 (`~/projeto
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 30/11/2026 — Aprender IA/Trilha v3 (foto em todo cartão, 4 linguagens de imagem, página com 25 telas no celular): "não gostei"; Fable nota 4. Regra V19 em DESIGN.md §1 (uma imagem por dobra, série, cor por tema, retrato sem moldura, amarelo só em botão).
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 12/12/2026 — curta "Eddie Devagar" (revista-em-movimento): a voz diz "inclina o chapéu" e o gesto não aparece; quem cai no duelo aparece rindo ("não é assim que a pessoa fica depois de cair em um duelo"). Regra: gesto, expressão, pessoa e objeto citados na fala têm de estar no qua
+/home/nmaldaner/projetos/inema-design/memoria/correcoes.md:- 16/12 — guia ia-aberta-na-mira: fotos de `#quem` com rostos inventados "no estilo" V20, sérios e com cara de foto amadora. Nei: "quero as que mandei, não parecem com as que mandei, parece fotos amadoras; também procure colocar o perfil de quem trabalha na área". Regra: usar as pesso
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+drwxrwxr-x 2 nmaldaner nmaldaner 4096 Dec 17 03:54 /home/nmaldaner/projetos/monitoramento-humano/guia/assets
+
+codex
+Li CLAUDE.md, MEMORY.md, feedback_capa_guia_codex, feedback_elenco_pessoas_aprovado e a regra V20 do DESIGN.md. Vou usar a foto anexada como referência direta para o rosto, o cabelo e o tom de pele.
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cp /home/nmaldaner/.codex-2/generated_images/01a282ce-4822-7670-bb79-b9fabd096796/exec-2bec489e-1951-4130-a433-10396b9b9b8e.png guia/assets/quem-loja.png && file guia/assets/quem-loja.png' in /home/nmaldaner/projetos/monitoramento-humano
+ succeeded in 0ms:
+guia/assets/quem-loja.png: PNG image data, 1536 x 1024, 8-bit/color RGB, non-interlaced
+
+codex
+OK
+hook: Stop
+hook: Stop Completed
+tokens used
+25,141
+OK

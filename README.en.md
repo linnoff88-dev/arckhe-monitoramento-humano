@@ -1,6 +1,6 @@
 # Human Flow Monitor
 
-[![Human Flow Monitor](guia/assets/banner-en.jpg)](https://inematds.github.io/monitoramento-humano/guia/en/)
+[![Human Flow Monitor](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-monitoramento-humano/guia/en/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
@@ -10,7 +10,7 @@ Human Flow Monitor is a free kit for anyone who runs a store, event, school, or 
 
 ## 📖 User guide
 
-Full guide: **https://inematds.github.io/monitoramento-humano/guia/en/**
+Full guide: **https://linnoff88-dev.github.io/arckhe-monitoramento-humano/guia/en/**
 
 What it does today (tested):
 
@@ -79,8 +79,8 @@ tests/   test_fluxo.py
 guia/    PT/EN/ES page
 ```
 
-The kit reuses the counting line, background subtraction detector, and tracker from the companion kit [monitor-de-obra](https://github.com/inematds/monitor-de-obra), with the same behavior.
+The kit reuses the counting line, background subtraction detector, and tracker from the companion kit [monitor-de-obra](https://github.com/linnoff88-dev/monitor-de-obra), with the same behavior.
 
 Three views: **Roadmap** (`OPCOES.md` + step 10) · **Playbook** ([`PLAYBOOK.en.md`](PLAYBOOK.en.md)) · **Kit** (this repo).
 
-An educational project by [INEMA.CLUB](https://inema.club). MIT license.
+An educational project by [ARCKHÉ AI](https://arckhe). MIT license.

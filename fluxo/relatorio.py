@@ -37,7 +37,7 @@ def escrever_relatorio(resumo: dict, caminho: Path) -> None:
         f"<tr><td>{e['segundo']} s</td><td>{e['tipo']}</td><td>#{e['pessoa']}</td><td>{html.escape(e['local'])}</td></tr>"
         for e in resumo["eventos"])
     caminho.write_text(f"""<!doctype html><meta charset=utf-8><title>Monitoramento humano</title>
-<style>body{{font:16px system-ui;background:#0c0c10;color:#eee;max-width:920px;margin:auto;padding:24px}}
+<style>body{{font:16px system-ui;background:#0a0a14;color:#eee;max-width:920px;margin:auto;padding:24px}}
 h1,h2{{font-family:Sora,system-ui;color:#FACC15}}.cs{{display:flex;gap:12px;flex-wrap:wrap}}
 .c{{background:#1a1a22;padding:14px 18px;border-radius:10px}}.c b{{font-size:32px;color:#FACC15;display:block}}
 table{{width:100%;border-collapse:collapse;margin-top:12px}}td,th{{border-bottom:1px solid #333;padding:6px;text-align:left}}

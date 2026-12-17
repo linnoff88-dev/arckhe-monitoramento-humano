@@ -1,6 +1,6 @@
 # Monitoreo humano
 
-[![Monitoreo humano](guia/assets/banner-es.jpg)](https://inematds.github.io/monitoramento-humano/guia/es/)
+[![Monitoreo humano](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-monitoramento-humano/guia/es/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
@@ -10,7 +10,7 @@ Monitoreo humano es un kit gratuito para quienes tienen una tienda, un evento, u
 
 ## 📖 Guía de uso
 
-Guía completa en **https://inematds.github.io/monitoramento-humano/guia/es/**
+Guía completa en **https://linnoff88-dev.github.io/arckhe-monitoramento-humano/guia/es/**
 
 Funciones disponibles y probadas
 
@@ -79,8 +79,8 @@ tests/   test_fluxo.py
 guia/    página PT/EN/ES
 ```
 
-Reutiliza la línea de conteo, el detector por sustracción de fondo y el rastreador del kit hermano [monitor-de-obra](https://github.com/inematds/monitor-de-obra), con el mismo comportamiento.
+Reutiliza la línea de conteo, el detector por sustracción de fondo y el rastreador del kit hermano [monitor-de-obra](https://github.com/linnoff88-dev/monitor-de-obra), con el mismo comportamiento.
 
 Tres formas de explorar el proyecto — **Roadmap** (`OPCOES.md` + paso 10) · **Playbook** ([`PLAYBOOK.es.md`](PLAYBOOK.es.md)) · **Kit** (este repositorio).
 
-Proyecto educativo de [INEMA.CLUB](https://inema.club). Licencia MIT.
+Proyecto educativo de [ARCKHÉ AI](https://arckhe). Licencia MIT.
